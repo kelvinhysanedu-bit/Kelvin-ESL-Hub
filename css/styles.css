@@ -852,3 +852,22 @@ dialog#modal:has(.rd) { width: min(460px, calc(100% - 28px)); }
 .recap-preview .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
 .recap-preview .cta-text { color: var(--accent); font-weight: 600; }
 .recap-md .md-head, .recap-md .rc-head, .recap-md .rc-sub, .recap-md .rc-list, .recap-md .aw-choice { position: relative; z-index: 1; }
+
+/* December: pine to cranberry, lights, snow, a tree and a countdown */
+.month-banner.festive { padding-top: 48px; background: linear-gradient(118deg, #0b3328 0%, #14573f 36%, #7d1a2b 74%, #b83a2a 100%); box-shadow: 0 28px 50px -30px rgba(125, 26, 43, 0.85); }
+.mb-p.snow { width: calc(var(--s) * 0.6); height: calc(var(--s) * 0.6); border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 6px rgba(255, 255, 255, 0.7); }
+.mb-lights { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 14px; border-top: 2px solid rgba(255, 255, 255, 0.25); pointer-events: none; }
+.mb-lights i { width: 9px; height: 13px; margin-top: var(--y); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 12px 2px var(--c); animation: mbTwinkle 1.8s ease-in-out calc(var(--k) * 0.45s) infinite; }
+@keyframes mbTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.mb-tree { position: absolute; right: 54px; bottom: 0; width: 172px; height: auto; z-index: -1; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.3)); }
+.mb-bauble { animation: mbTwinkle 2.2s ease-in-out calc(var(--k) * 0.55s) infinite; }
+.mb-topstar { transform-origin: 60px 19px; animation: rcTwinkle 3.2s ease-in-out infinite; }
+@media (max-width: 860px) { .mb-tree { display: none; } }
+.mb-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.mb-chip { display: inline-flex; align-items: baseline; gap: 7px; padding: 7px 14px; border-radius: 999px; font-size: 13px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); }
+.mb-chip b { font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 600; color: #ffd166; }
+.enter .mb-chips { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.05s both; }
+
+/* last month's awards not published yet */
+.recap-soon, .recap-soon:hover, .recap-soon:active { cursor: default; transform: none; box-shadow: none; }
+.rc-soon { font-size: 13.5px; color: var(--muted); }

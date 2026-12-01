@@ -354,7 +354,9 @@ function recapPanel() {
     const [kind, date] = key.split(":");
     return (kind === "idiom" ? "Idiom, " : "Quote, week of ") + shortDate(date);
   };
-  const pub = published
+  const pub = published && published.month !== monthsBack()[0].value
+    ? `<p class="msg">The published recap is for <strong>${esc(published.label)}</strong>, so students now see "coming soon". Publish last month to replace it.</p>`
+    : published
     ? `<p class="msg ok">Students can see the <strong>${esc(published.label)}</strong> recap right now. Publish again to replace it, or <button class="link-btn" data-act="recap-unpublish">take it down</button>.</p>`
     : `<p class="msg">Nothing is published yet, so students don't see this section.</p>`;
   return `<section class="card"><div class="card-head"><div><h2>Monthly recap</h2>
@@ -877,7 +879,7 @@ function start() {
   store.onRecap((r) => {
     published = r;
     /* Come back to what was last published, so a republish keeps your spotlight pick and unticked awards. */
-    if (r && !recapInit) {
+    if (r && !recapInit && r.month === monthsBack()[0].value) {
       recapInit = true;
       recapMonth = r.month;
       recapChoice = r.choiceId || "";

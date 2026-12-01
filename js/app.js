@@ -1,7 +1,7 @@
 import { measureTopbar } from "./fx.js";
 import { createStore } from "./store.js";
 import { padletEmbedUrl, writingChallenge } from "./config.js";
-import { SKILLS, SKILL, LEVELS, AVATAR_COLORS, GLYPH_COUNT, esc, makeSid, hashPin, scoreQuiz, buildBoard, fmtDate, pct, slug, nameColor, attemptOf, effectiveResults, pickedAttempt } from "./logic.js";
+import { SKILLS, SKILL, LEVELS, AVATAR_COLORS, GLYPH_COUNT, esc, makeSid, hashPin, scoreQuiz, buildBoard, fmtDate, pct, slug, nameColor, attemptOf, effectiveResults, pickedAttempt, monthOf, monthName } from "./logic.js";
 import { avatar, glyphIcon, skillVar, countUp, captureRects, playFlip, brandHTML, timeAgo, awardIcon, RM } from "./ui.js";
 import { idiomFor, quoteFor, today, isPreviewDate, msToNextDay, formatCountdown, MONTHS } from "./content.js";
 
@@ -341,13 +341,38 @@ function monthPosition(quiz) {
   return quizzes.filter((q) => q.status !== "draft" && dayOf(q).slice(0, 7) === m && (dayOf(q) < day || (dayOf(q) === day && (q.createdAt || 0) <= (quiz.createdAt || 0)))).length;
 }
 
-/* A welcome banner for the current month. It shows for the whole month once the newest open quiz is dated in it. */
+/* December extras: a string of lights, a small tree and a countdown to Christmas and the New Year. */
+function festiveHTML(now) {
+  const day = now.getDate();
+  const toXmas = 25 - day;
+  const toNew = 32 - day;
+  const chip = (n, label) => `<span class="mb-chip"><b>${n}</b>${label}</span>`;
+  const chips = [
+    toXmas > 0 ? chip(toXmas, toXmas === 1 ? "day to Christmas" : "days to Christmas") : toXmas === 0 ? '<span class="mb-chip"><b>Merry Christmas!</b></span>' : "",
+    toNew > 1 ? chip(toNew, `days to ${now.getFullYear() + 1}`) : `<span class="mb-chip"><b>Happy New Year's Eve!</b></span>`,
+  ].join("");
+  const colours = ["#ff6b6b", "#ffd166", "#6ee7a8", "#74c0fc"];
+  const lights = `<div class="mb-lights" aria-hidden="true">${Array.from({ length: 22 }, (_, k) => `<i style="--c:${colours[k % 4]};--k:${k % 4};--y:${k % 2 ? 7 : 2}px"></i>`).join("")}</div>`;
+  const baubles = [[60, 46, 0], [48, 70, 1], [74, 74, 2], [38, 100, 3], [64, 96, 0], [86, 108, 1], [54, 122, 2]]
+    .map(([x, y, k]) => `<circle class="mb-bauble" style="--k:${k}" cx="${x}" cy="${y}" r="4.2" fill="${colours[k]}"/>`)
+    .join("");
+  const tree = `<svg class="mb-tree" viewBox="0 0 120 160" aria-hidden="true">
+    <rect x="53" y="132" width="14" height="18" rx="2" fill="#6b4226"/>
+    <path d="M60 22 88 62H74l24 34H82l26 40H12l26-40H22l24-34H32z" fill="#1f8a5f"/>
+    <path class="mb-topstar" d="m60 4 5 10.5 11.500 1.500-8.500 8 2.200 11.500L60 30l-10.200 5.500L52 24l-8.500-8 11.500-1.500z" fill="#ffd166"/>${baubles}</svg>`;
+  return { lights, tree, chips: `<div class="mb-chips">${chips}</div>` };
+}
+
+/* A welcome banner for the current month. It shows for the whole month once the newest open quiz is dated in it.
+   December's shows from the 1st, even before that month's first quiz is uploaded. */
 function monthBanner(hero) {
   const now = today();
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  if (!hero || dayOf(hero).slice(0, 7) !== ym) return "";
+  const festive = now.getMonth() === 11 ? festiveHTML(now) : null;
+  const current = !!hero && dayOf(hero).slice(0, 7) === ym;
+  if (!current && !festive) return "";
   const [name, kicker, headline, line, hue, shape] = MONTHS[now.getMonth()];
-  const first = monthPosition(hero) === 1;
+  const first = current && monthPosition(hero) === 1;
   const title = headline
     .split(" ")
     .map((w, wi, all) => {
@@ -356,13 +381,15 @@ function monthBanner(hero) {
     })
     .join(" ");
   const bits = Array.from({ length: 16 }, (_, k) => `<i class="mb-p ${shape}" style="--x:${(k * 37) % 100}%;--d:${-((k * 1.7) % 12).toFixed(1)}s;--t:${(9 + (k % 5) * 1.6).toFixed(1)}s;--s:${(7 + (k % 4) * 4)}px;--r:${(k * 53) % 360}deg"></i>`).join("");
-  const todo = !myAttempts(hero.id).length;
-  return `<section class="month-banner" id="monthBanner" style="--h:${hue}" aria-label="${esc(name)} welcome">
+  const todo = first && !myAttempts(hero.id).length;
+  return `<section class="month-banner${festive ? " festive" : ""}" id="monthBanner" style="--h:${hue}" aria-label="${esc(name)} welcome">
     <div class="mb-glow a"></div><div class="mb-glow b"></div><div class="mb-bits" aria-hidden="true">${bits}</div>
+    ${festive ? festive.lights + festive.tree : ""}
     <div class="mb-kicker"><span class="mb-dot"></span>${esc(kicker)}</div>
     <h2 class="mb-title" aria-label="${esc(headline)}"><span aria-hidden="true">${title}</span></h2>
     <p class="mb-line">${esc(line)}</p>
-    ${first && todo ? `<div class="mb-cta"><button class="btn" data-act="start" data-id="${esc(hero.id)}">Start ${esc(name)}'s first quiz</button><span class="mb-hint">${hero.questions.length} questions &middot; take it any time</span></div>` : ""}
+    ${festive ? festive.chips : ""}
+    ${todo ? `<div class="mb-cta"><button class="btn" data-act="start" data-id="${esc(hero.id)}">Start ${esc(name)}'s first quiz</button><span class="mb-hint">${hero.questions.length} questions &middot; take it any time</span></div>` : ""}
   </section>`;
 }
 
@@ -370,7 +397,7 @@ function heroCard(quiz, i, earlier = []) {
   const attempts = myAttempts(quiz.id);
   const last = attempts[attempts.length - 1];
   const done = new Set(results.filter((r) => r.quizId === quiz.id).map((r) => r.sid)).size;
-  const first = monthPosition(quiz) === 1;
+  const first = monthPosition(quiz) === 1 && dayOf(quiz).slice(0, 7) === monthOf(today().getTime());
   const monthName = first ? MONTHS[Number(dayOf(quiz).slice(5, 7)) - 1][0] : "";
   return `<article class="card hero rise${first ? " fresh" : ""}" style="--i:${i}">
     <div class="label">${first ? `${esc(monthName)}'s first quiz<span class="new">New month</span>` : "This week's quiz"}</div>
@@ -470,11 +497,20 @@ function leaderboardCard(idx) {
 
 /* ------------------------------------------- last month's class awards */
 
-const hasRecap = () => !!recap && ((recap.awards || []).length > 0 || !!recap.choice);
+const lastMonth = () => {
+  const now = today();
+  return monthOf(new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime());
+};
+/* Only last month's awards are shown: an older recap makes way for a "coming soon" card. */
+const hasRecap = () => !!recap && recap.month === lastMonth() && ((recap.awards || []).length > 0 || !!recap.choice);
 
 /* On the dashboard: a small preview. Tapping it opens everything in a pop-up. */
 function recapCard(i) {
-  if (!hasRecap()) return "";
+  if (!hasRecap())
+    return `<div class="recap-preview recap-soon rise" style="--i:${i}">
+      <span class="rc-head"><span class="rc-star" aria-hidden="true">${awardIcon("star", 22)}</span><span><span class="label">Class awards</span><span class="rc-title">${esc(monthName(lastMonth()))}'s stars</span></span></span>
+      <span class="rc-soon">Coming soon. The winners are being counted.</span>
+    </div>`;
   const awards = recap.awards || [];
   const faces = [...new Map(awards.map((a) => [a.sid, a])).values()].slice(0, 6);
   const c = recap.choice;

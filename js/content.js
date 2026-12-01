@@ -98,7 +98,7 @@ export const MONTHS = [
   ["September", "Back to the books", "New term, new goals", "A fresh start for your English. Set a goal and begin.", 70, "leaf"],
   ["October", "Leaves are turning", "Autumn begins", "Cosy evenings are made for learning. Dive into this month's quizzes.", 38, "leaf"],
   ["November", "Welcome to the new month", "Hello, November", "The leaves are falling and the words are rising. Your first quiz of the month is ready, and a fresh leaderboard is waiting.", 12, "leaf"],
-  ["December", "The final stretch", "Finish strong", "One last month to shine. Make the year end on a high.", 350, "dot"],
+  ["December", "Season's greetings", "Merry December", "The lights are on and a brand new year is just around the corner. Finish this one on a high, one quiz at a time.", 350, "snow"],
 ];
 
 export function idiomFor(d) {
