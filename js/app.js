@@ -1,4 +1,5 @@
 import { measureTopbar } from "./fx.js";
+import { wordCard, wordAction, wordKeydown } from "./wordgame.js";
 import { createStore } from "./store.js";
 import { padletEmbedUrl, writingChallenge } from "./config.js";
 import { SKILLS, SKILL, LEVELS, AVATAR_COLORS, GLYPH_COUNT, esc, makeSid, hashPin, scoreQuiz, buildBoard, fmtDate, pct, slug, nameColor, attemptOf, effectiveResults, pickedAttempt, monthOf, monthName } from "./logic.js";
@@ -567,11 +568,12 @@ function railCards() {
     dailyCard("idiom", 3) +
     dailyCard("quote", 4) +
     recapCard(5) +
+    wordCard(6) +
     secs
       .map((s, i) =>
         s.title || s.body
-          ? `<article class="card rail-card rise" style="--i:${6 + i}"><h3>${esc(s.title || "")}</h3><p>${nl2br(s.body || "")}</p></article>`
-          : `<article class="card rail-card blank rise" style="--i:${6 + i}"><p>More coming soon.</p></article>`
+          ? `<article class="card rail-card rise" style="--i:${7 + i}"><h3>${esc(s.title || "")}</h3><p>${nl2br(s.body || "")}</p></article>`
+          : `<article class="card rail-card blank rise" style="--i:${7 + i}"><p>More coming soon.</p></article>`
       )
       .join("")
   );
@@ -1376,7 +1378,9 @@ document.addEventListener("click", async (e) => {
   if (!el) return;
   const act = el.dataset.act;
   if (el.tagName === "A") e.preventDefault();
-  if (act === "recap-open") {
+  if (act.startsWith("wg-")) {
+    wordAction(act, el, $modal, rerender);
+  } else if (act === "recap-open") {
     if (!hasRecap()) return;
     $modal.innerHTML = recapModalHTML();
     if (!$modal.open) $modal.showModal();
@@ -1492,11 +1496,13 @@ document.addEventListener("submit", (e) => {
 $modal.addEventListener("click", (e) => {
   if (e.target === $modal) $modal.close();
 });
+document.addEventListener("keydown", (e) => wordKeydown(e, $modal, rerender));
 $modal.addEventListener("close", () => {
   modalKind = null;
   editing = null;
   clearTimeout(pending?.timer);
   pending = null;
+  if (me && view === "home") rerender();
 });
 document.addEventListener("visibilitychange", () => !document.hidden && checkNewDay());
 setInterval(checkNewDay, 60000);

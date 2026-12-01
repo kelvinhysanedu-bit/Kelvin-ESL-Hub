@@ -871,3 +871,57 @@ dialog#modal:has(.rd) { width: min(460px, calc(100% - 28px)); }
 /* last month's awards not published yet */
 .recap-soon, .recap-soon:hover, .recap-soon:active { cursor: default; transform: none; box-shadow: none; }
 .rc-soon { font-size: 13.5px; color: var(--muted); }
+
+/* Word rescue: balloons hold up the hub's speech bubble */
+.wg-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 14px 20px 18px; text-align: center; cursor: pointer; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--sk-wordform) 22%, var(--panel)), var(--panel) 72%); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease; }
+.wg-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 20px 34px -24px var(--btn-glow); }
+.wg-card:active { transform: scale(0.99); }
+.wg-card .wg-scene { width: 168px; height: auto; }
+.wg-card-title { font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.15; }
+.wg-card-line { font-size: 13.5px; color: var(--muted); }
+.wg-card-go { margin-top: 10px; padding: 7px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--btn-text); background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); box-shadow: 0 10px 18px -12px var(--btn-glow); }
+
+.wg-scene { display: block; overflow: visible; }
+.wg-balloon .wg-skin { fill: var(--c); transform-box: fill-box; transform-origin: center; transition: transform 0.28s ease-out, opacity 0.28s ease-out; }
+.wg-balloon .wg-shine { fill: rgba(255, 255, 255, 0.45); }
+.wg-string { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.65; transition: opacity 0.3s ease; }
+.wg-pop { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.wg-balloon.popped .wg-skin { transform: scale(1.5); opacity: 0; }
+.wg-balloon.popped .wg-string { opacity: 0; }
+.wg-balloon.popped .wg-pop { animation: wgBurst 0.5s ease-out; }
+@keyframes wgBurst { 0% { opacity: 1; } 100% { opacity: 0; } }
+.wg-bubble { fill: var(--accent); }
+.wg-eye { fill: var(--on-accent); }
+.wg-mouth { fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; }
+.wg-rig { transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.wg-bob { animation: wgBob 3.6s ease-in-out infinite; }
+@keyframes wgBob { 50% { transform: translateY(-5px); } }
+.wg-hill { fill: color-mix(in srgb, var(--sk-listening) 55%, var(--panel)); }
+.wg-hill.back { fill: color-mix(in srgb, var(--sk-listening) 28%, var(--panel)); }
+
+/* the pop-up */
+dialog#modal:has(.wg) { width: min(520px, calc(100% - 20px)); }
+.md.wg { padding: 16px 18px 20px; text-align: center; }
+.wg-title { font-size: 26px; }
+.wg-sky { margin-top: 8px; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--sk-wordform) 34%, var(--panel)), color-mix(in srgb, var(--sk-wordform) 8%, var(--panel))); }
+.wg-sky .wg-scene { width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+.wg-word { display: flex; justify-content: center; gap: 5px; margin: 16px 0 8px; }
+.wg-word span { display: grid; place-items: center; width: min(38px, calc((100% - (var(--n) - 1) * 5px) / var(--n))); height: 44px; border-radius: 6px; border-bottom: 3px solid var(--ink); background: var(--soft); font-size: 22px; font-weight: 700; text-transform: uppercase; }
+.wg-word span.found { border-bottom-color: var(--good); animation: wgDrop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.wg-word span.missed { color: var(--bad); border-bottom-color: var(--bad); }
+@keyframes wgDrop { from { transform: translateY(-10px) scale(0.9); } }
+.wg-status { margin: 0 0 4px; font-weight: 600; font-size: 14.5px; }
+.wg-clue { min-height: 24px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+.wg-clue p { margin: 4px 0 0; }
+.wg-clue b { color: var(--ink); text-transform: capitalize; }
+.wg-example { font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 17px; color: var(--ink); }
+.wg-keys { display: flex; flex-direction: column; gap: 6px; }
+.wg-keys > div { display: flex; justify-content: center; gap: 4px; }
+.wg-keys button { flex: 1; max-width: 42px; height: 44px; padding: 0; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; background: var(--panel); font-weight: 600; font-size: 16px; text-transform: uppercase; cursor: pointer; transition: transform 0.12s ease, background 0.2s ease; }
+.wg-keys button:hover:not(:disabled) { border-color: var(--accent); }
+.wg-keys button:active:not(:disabled) { transform: translateY(2px); }
+.wg-keys button:disabled { cursor: default; }
+.wg-keys button.hit { background: var(--good); border-color: var(--good); color: var(--panel); }
+.wg-keys button.miss { background: var(--soft); color: var(--muted); opacity: 0.5; }
+.wg-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.wg[data-over="won"] .wg-rig .wg-bob { animation-duration: 1.4s; }
