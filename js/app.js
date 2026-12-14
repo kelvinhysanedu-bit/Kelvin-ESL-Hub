@@ -1,5 +1,6 @@
 import { measureTopbar } from "./fx.js";
 import { wordCard, wordAction, wordKeydown } from "./wordgame.js";
+import { FUNFACTS } from "./funfacts.js";
 import { createStore } from "./store.js";
 import { padletEmbedUrl, writingChallenge } from "./config.js";
 import { SKILLS, SKILL, LEVELS, AVATAR_COLORS, GLYPH_COUNT, esc, makeSid, hashPin, scoreQuiz, buildBoard, fmtDate, pct, slug, nameColor, attemptOf, effectiveResults, pickedAttempt, monthOf, monthName } from "./logic.js";
@@ -555,6 +556,31 @@ function recapModalHTML() {
   </div>`;
 }
 
+/* ------------------------------------------- fun fact of the day */
+
+/* The newest fact whose date has arrived. */
+function todaysFact() {
+  const d = today();
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return FUNFACTS.filter((f) => f.date <= iso).sort((a, b) => a.date.localeCompare(b.date)).pop();
+}
+
+function factCard(i) {
+  const f = todaysFact();
+  if (!f) return "";
+  return `<button type="button" class="ff-card rise" style="--i:${i}" data-act="ff-open" aria-haspopup="dialog">
+    <span class="ff-mark" aria-hidden="true"><b>?</b></span>
+    <span class="ff-text"><span class="ff-kicker">Fun fact of the day</span><span class="ff-hook">${esc(f.hook)}</span></span>
+  </button>`;
+}
+
+function factModalHTML(f) {
+  return `<div class="md ff">
+    <div class="md-head"><h2 id="mdTitle">Fun fact of the day</h2><button class="x" data-act="close-modal" aria-label="Close">&times;</button></div>
+    <iframe src="${esc(f.file)}" title="Fun fact: ${esc(f.title)}" allow="fullscreen" allowfullscreen></iframe>
+  </div>`;
+}
+
 function railCards() {
   const n = settings.nextQuiz;
   const next =
@@ -569,11 +595,12 @@ function railCards() {
     dailyCard("quote", 4) +
     recapCard(5) +
     wordCard(6) +
+    factCard(7) +
     secs
       .map((s, i) =>
         s.title || s.body
-          ? `<article class="card rail-card rise" style="--i:${7 + i}"><h3>${esc(s.title || "")}</h3><p>${nl2br(s.body || "")}</p></article>`
-          : `<article class="card rail-card blank rise" style="--i:${7 + i}"><p>More coming soon.</p></article>`
+          ? `<article class="card rail-card rise" style="--i:${8 + i}"><h3>${esc(s.title || "")}</h3><p>${nl2br(s.body || "")}</p></article>`
+          : `<article class="card rail-card blank rise" style="--i:${8 + i}"><p>More coming soon.</p></article>`
       )
       .join("")
   );
@@ -1380,6 +1407,11 @@ document.addEventListener("click", async (e) => {
   if (el.tagName === "A") e.preventDefault();
   if (act.startsWith("wg-")) {
     wordAction(act, el, $modal, rerender);
+  } else if (act === "ff-open") {
+    const fact = todaysFact();
+    if (!fact) return;
+    $modal.innerHTML = factModalHTML(fact);
+    if (!$modal.open) $modal.showModal();
   } else if (act === "recap-open") {
     if (!hasRecap()) return;
     $modal.innerHTML = recapModalHTML();
@@ -1502,6 +1534,7 @@ $modal.addEventListener("close", () => {
   editing = null;
   clearTimeout(pending?.timer);
   pending = null;
+  if (!$modal.open && $modal.querySelector(".ff")) $modal.innerHTML = "";
   if (me && view === "home") rerender();
 });
 document.addEventListener("visibilitychange", () => !document.hidden && checkNewDay());
